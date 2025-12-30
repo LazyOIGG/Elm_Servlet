@@ -10,7 +10,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.lang.reflect.Method;
 
-@WebServlet("/")
+@WebServlet(name = "DispatcherServlet", urlPatterns = "/*")
 public class DispatcherServlet extends HttpServlet {
 
     @Override
@@ -21,39 +21,32 @@ public class DispatcherServlet extends HttpServlet {
         resp.setContentType("application/json;charset=UTF-8");
 
         String path = req.getServletPath();
-        System.out.println("Request path: " + path); // 添加日志
+        System.out.println("Request path: " + path);
 
-        // 确保路径格式正确
+        // 检查是否是根路径
         if (path.equals("/") || !path.contains("/")) {
             resp.sendError(404, "Invalid request path");
             return;
         }
 
-        // 提取类名和方法名
-        String className = "";
-        String methodName = "";
+        // 提取路径部分
+        String[] parts = path.substring(1).split("/");
+        if (parts.length < 2) {
+            resp.sendError(404, "Invalid path format");
+            return;
+        }
+
+        String className = parts[0].substring(0, 1).toUpperCase() + parts[0].substring(1) + "Controller";
+        String methodName = parts[1];
+
+        System.out.println("Loading class: " + className + ", method: " + methodName);
 
         try {
-            // 移除开头的"/"，然后分割
-            String[] parts = path.substring(1).split("/");
-            if (parts.length >= 2) {
-                // 类名：首字母大写 + Controller，例如 user -> UserController
-                className = parts[0].substring(0, 1).toUpperCase() + parts[0].substring(1) + "Controller";
-                methodName = parts[1];
-            } else {
-                resp.sendError(404, "Invalid path format");
-                return;
-            }
-
-            System.out.println("Loading class: " + className + ", method: " + methodName);
-
-            // 使用正确的包路径
             Class<?> clazz = Class.forName("ynu.edu.controller." + className);
             Object controller = clazz.getDeclaredConstructor().newInstance();
             Method method = clazz.getMethod(methodName, HttpServletRequest.class, HttpServletResponse.class);
             Object result = method.invoke(controller, req, resp);
 
-            // 如果方法返回结果，则序列化为JSON
             if (result != null) {
                 ObjectMapper om = new ObjectMapper();
                 PrintWriter out = resp.getWriter();
@@ -76,5 +69,16 @@ public class DispatcherServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         doPost(req, resp);
+    }
+
+    @Override
+    protected void doOptions(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        // 处理CORS预检请求
+        resp.setHeader("Access-Control-Allow-Origin", "http://localhost:8086");
+        resp.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE, PUT");
+        resp.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        resp.setHeader("Access-Control-Allow-Credentials", "true");
+        resp.setStatus(HttpServletResponse.SC_OK);
     }
 }
