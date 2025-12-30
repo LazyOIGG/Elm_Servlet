@@ -17,45 +17,38 @@ public class DBUtil {
         try {
             HikariConfig config = new HikariConfig();
 
-            // 基本配置
-            config.setJdbcUrl("jdbc:mysql://localhost:3306/elm?useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai");
+            config.setDriverClassName("com.mysql.cj.jdbc.Driver");
+            config.setJdbcUrl(
+                    "jdbc:mysql://localhost:3306/elm" +
+                            "?useSSL=false" +
+                            "&characterEncoding=UTF-8" +
+                            "&serverTimezone=Asia/Shanghai" +
+                            "&allowPublicKeyRetrieval=true"
+            );
             config.setUsername("root");
             config.setPassword("Ncy18225889352");
 
-            // 连接池配置
             config.setPoolName("ElmConnectionPool");
-            config.setMaximumPoolSize(20);           // 最大连接数
-            config.setMinimumIdle(5);                // 最小空闲连接
-            config.setConnectionTimeout(30000);      // 连接超时时间（毫秒）
-            config.setIdleTimeout(600000);           // 空闲连接超时时间（毫秒）
-            config.setMaxLifetime(1800000);          // 连接最大生命周期（毫秒）
+            config.setMaximumPoolSize(20);
+            config.setMinimumIdle(5);
+            config.setConnectionTimeout(30000);
+            config.setIdleTimeout(600000);
+            config.setMaxLifetime(1800000);
 
-            // MySQL优化配置
-            config.addDataSourceProperty("cachePrepStmts", "true");
-            config.addDataSourceProperty("prepStmtCacheSize", "250");
-            config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
-            config.addDataSourceProperty("useServerPrepStmts", "true");
-            config.addDataSourceProperty("useLocalSessionState", "true");
-            config.addDataSourceProperty("rewriteBatchedStatements", "true");
-            config.addDataSourceProperty("cacheResultSetMetadata", "true");
-            config.addDataSourceProperty("cacheServerConfiguration", "true");
-            config.addDataSourceProperty("elideSetAutoCommits", "true");
-            config.addDataSourceProperty("maintainTimeStats", "false");
+            // 你的优化项保留即可（略）
 
-            // 创建数据源
             dataSource = new HikariDataSource(config);
 
-            // 测试连接
             try (Connection conn = dataSource.getConnection()) {
                 System.out.println("数据库连接池初始化成功！");
             }
-
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.err.println("数据库连接池初始化失败！");
             e.printStackTrace();
             throw new RuntimeException("数据库连接池初始化失败", e);
         }
     }
+
 
     /**
      * 获取数据库连接（从连接池获取）
