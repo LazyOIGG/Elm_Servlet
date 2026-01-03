@@ -74,7 +74,6 @@ public class DispatcherServlet extends HttpServlet {
 
             Object result = method.invoke(controller, req, resp);
 
-            // 如果 controller 已经自己写了 resp.getWriter()，resp 会 committed，这里就不要再输出 JSON
             if (result != null && !resp.isCommitted()) {
                 PrintWriter out = resp.getWriter();
                 out.print(OM.writeValueAsString(result));
@@ -87,7 +86,6 @@ public class DispatcherServlet extends HttpServlet {
             e.printStackTrace();
             resp.sendError(404, "Method not found: " + methodName);
         } catch (Exception e) {
-            // 反射调用时，真正的业务异常通常在 e.getCause()
             Throwable cause = e.getCause();
             if (cause != null) {
                 cause.printStackTrace();

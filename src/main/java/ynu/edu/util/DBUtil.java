@@ -35,8 +35,6 @@ public class DBUtil {
             config.setIdleTimeout(600000);
             config.setMaxLifetime(1800000);
 
-            // 你的优化项保留即可（略）
-
             dataSource = new HikariDataSource(config);
 
             try (Connection conn = dataSource.getConnection()) {
